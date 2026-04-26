@@ -1,0 +1,40 @@
+---
+import { getCollection } from 'astro:content';
+const risks = await getCollection('risks');
+---
+<!doctype html>
+<html lang="cs">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <title>AI Risk Atlas</title>
+    <style>
+      body {
+        font-family: system-ui, sans-serif;
+        max-width: 720px;
+        margin: 0 auto;
+        padding: 3rem 1.25rem;
+        line-height: 1.65;
+        color: #1a1a1a;
+        background: #fafafa;
+      }
+      h1 { font-size: 2.25rem; margin-bottom: 0.25rem; }
+      .lede { color: #666; margin-bottom: 2.5rem; }
+      ul { list-style: none; padding: 0; }
+      li { padding: 1rem 0; border-bottom: 1px solid #e5e5e5; }
+      a { color: #1a1a1a; text-decoration: none; font-size: 1.15rem; font-weight: 500; }
+      a:hover { color: #b00020; }
+      .count { color: #999; font-size: 0.85rem; margin-top: 2rem; }
+    </style>
+  </head>
+  <body>
+    <h1>AI Risk Atlas</h1>
+    <p class="lede">Katalog rizik spojených s umělou inteligencí.</p>
+    <ul>
+      {risks.map(risk => (
+        <li><a href={`/risks/${risk.id}`}>{risk.data.title}</a></li>
+      ))}
+    </ul>
+    <p class="count">{risks.length} {risks.length === 1 ? 'záznam' : 'záznamů'}</p>
+  </body>
+</html>
