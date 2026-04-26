@@ -1,3 +1,16 @@
+#!/bin/bash
+set -euo pipefail
+
+INPUT_DIR="${1:-/data/input}"
+OUTPUT_DIR="${2:-/data/output}"
+
+if [ ! -d "$INPUT_DIR" ]; then
+  echo "Input directory not found: $INPUT_DIR" >&2
+  exit 1
+fi
+
+mkdir -p "$OUTPUT_DIR"
+
 count=0
 while IFS= read -r -d '' src; do
   rel="${src#$INPUT_DIR/}"
@@ -7,7 +20,7 @@ while IFS= read -r -d '' src; do
 
   mkdir -p "$dst_dir"
 
-  echo "→ $rel"
+  echo "→ convert $rel"
   pandoc "$src" \
     -f docx \
     -t gfm \
@@ -18,4 +31,4 @@ while IFS= read -r -d '' src; do
   count=$((count + 1))
 done < <(find "$INPUT_DIR" -type f -name '*.docx' -print0)
 
-echo "Done. Converted $count file(s)."
+echo "Converted $count file(s)."
