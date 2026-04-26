@@ -8,5 +8,6 @@ RUN chmod +x /usr/local/bin/convert.sh /usr/local/bin/fixup.sh
 
 WORKDIR /data
 
-# Default: full pipeline. Override by passing a different command.
+# pandoc/core sets ENTRYPOINT ["/usr/local/bin/pandoc"]; we need our own command
+ENTRYPOINT []
 CMD ["sh", "-c", "convert.sh /data/input /data/output && fixup.sh /data/output /data/content"]

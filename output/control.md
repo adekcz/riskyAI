@@ -1,3 +1,7 @@
+**Hlavní protiargumenty**
+
+Chceme vytvořit webovou stránku, která katalogizuje a prezentuje všechna rizika spojená s umělou inteligencí **v duchu „scout mindsetu"** a **s epistemickou poctivostí**. Tato stránka nemůže být striktně faktická – ne vše je měřitelné nebo doložitelné v odborné literatuře. Naše publikační standardy jsou nutně výrazně nižší než u vědeckého článku nebo i Wikipedie, ALE i **přesto usilujeme o objektivitu**.
+
 ## Text
 
 Pokud AI předstihne lidi v inteligenci, půjde o zcela bezprecedentní událost, jejíž důsledky je těžké predikovat. Přirozeně se ale nabízí scénář, že lidé by pak mohli ztratit kontrolu nad děním. Další vývoj by už řídily stroje a mohly by vytvářet budoucnost zcela jinou, než jakou bychom si jako lidé mohli přát.
@@ -40,3 +44,59 @@ Jejich perspektiva má ale i významné odpůrce, např. Yann LeCun (další z l
 
   - Mnoho lidí by s takovou budoucností bez skutečného vlivu na důležitá rozhodnutí nesouhlasilo. Pokud by ale svět suveréně řízený umělou superinteligencí byl opravdu dobrý, ukazovalo by to, že skutečným rizikem není ztráta kontroly, ale spíše umělá inteligence nesladěná s lidskými či optimálními hodnotami.
 
+## 
+
+## Další zdroje
+
+<table>
+<colgroup>
+<col style="width: 8%" />
+<col style="width: 91%" />
+</colgroup>
+<thead>
+<tr>
+<th>ℹ️</th>
+<th><p><em>Nad rámec přímých citací z hlavního textu.</em></p>
+<p><em>Měly by odpovídat aktuální úrovni vysvětlení. Např. (pravděpodobně) žádné vědecké články v rámci shrnutí/základní úrovně 1. (Pravděpodobně) žádná YouTube videa/náhodné blogy v rámci hloubkové úrovně 3.</em></p>
+<p><em><br />
+Úroveň 1:</em></p>
+<p><em>Blogy, videa, populární články</em></p>
+<p><em>Úroveň 2:</em></p>
+<p><em>Knihy, komplexnější zdroje</em></p>
+<p><em>Úroveň 3:</em></p>
+<p><em>Veděcké články, arXiv, Nature atp<br />
+<br />
+Například:</em></p>
+<p><em>Stuart Russell může mít v rámci úrovně 1 odkaz na jeho Ted Talk</em></p>
+<p><em>v rámci úrovně 2 nebo 3 se nabízí jeho kniha Human Compatible.</em></p>
+<p><em>V rámci úrovně 3 spíše odkazy na aktuální vědecké články/studie na témata, o kterých Russell mluví, ale výzkum nutně sám nepublikoval.<br />
+</em></p></th>
+</tr>
+</thead>
+<tbody>
+</tbody>
+</table>
+
+…
+
+…
+
+…
+
+## Společné sekce
+
+<table>
+<colgroup>
+<col style="width: 8%" />
+<col style="width: 91%" />
+</colgroup>
+<thead>
+<tr>
+<th>ℹ️</th>
+<th><p><em>Nezapomenout na záložku <a href="https://docs.google.com/document/d/1PT9eQg8fGnXwhhnQckgFLva6vcPhI5yqtUq7Zt-EpC4/edit?tab=t.38kzoxfdwjsn"><u>Společné sekce</u></a>. Jsou tam oblasti, které by měly být pro všechny úrovně společné.</em></p>
+<p><em>Lze upravovat přímo na zmíněné záložce. Text tam by měl být kompatibilní se všemi verzemi.</em></p></th>
+</tr>
+</thead>
+<tbody>
+</tbody>
+</table>

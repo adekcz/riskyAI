@@ -96,3 +96,8 @@ riskyAI/
 ├── output/               raw pandoc output (regenerable, gitignored)
 └── content/              fixed markdown fed to Astro (regenerable, gitignored)
 ```
+
+
+
+additional troubleshooting
+systemctl --user enable --now podman.socket

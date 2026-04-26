@@ -12,7 +12,7 @@ while IFS= read -r -d '' src; do
   mkdir -p "$(dirname "$dst")"
 
   base=$(basename "$src" .md)
-  title=$(echo "$base" | tr '-_' '  ' | awk '{ for(i=1;i<=NF;i++) $i=toupper(substr($i,1,1)) substr($i,2); print }')
+  title=$(echo "$base" | sed 's/[-_]/ /g' | awk '{ for(i=1;i<=NF;i++) $i=toupper(substr($i,1,1)) substr($i,2); print }')
 
   {
     printf -- "---\ntitle: \"%s\"\n---\n\n" "$title"
