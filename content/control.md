@@ -2,13 +2,9 @@
 title: "Control"
 ---
 
-**Hlavní protiargumenty**
-
-Chceme vytvořit webovou stránku, která katalogizuje a prezentuje všechna rizika spojená s umělou inteligencí **v duchu „scout mindsetu"** a **s epistemickou poctivostí**. Tato stránka nemůže být striktně faktická – ne vše je měřitelné nebo doložitelné v odborné literatuře. Naše publikační standardy jsou nutně výrazně nižší než u vědeckého článku nebo i Wikipedie, ALE i **přesto usilujeme o objektivitu**.
-
 ## Text
 
-Pokud AI předstihne lidi v inteligenci, půjde o zcela bezprecedentní událost, jejíž důsledky je těžké predikovat. Přirozeně se ale nabízí scénář, že lidé by pak mohli ztratit kontrolu nad děním. Další vývoj by už řídily stroje a mohly by vytvářet budoucnost zcela jinou, než jakou bychom si jako lidé mohli přát.
+AHOJPokud AI předstihne lidi v inteligenci, půjde o zcela bezprecedentní událost, jejíž důsledky je těžké predikovat. Přirozeně se ale nabízí scénář, že lidé by pak mohli ztratit kontrolu nad děním. Další vývoj by už řídily stroje a mohly by vytvářet budoucnost zcela jinou, než jakou bychom si jako lidé mohli přát.
 
 Jak by se to mohlo stát? Jakmile by cíle AI systémů byly odlišné od cílů lidí, vzniká tím důvod, proč by umělá inteligence mohla chtít kontrolu převzít. Dosavadní výzkum zároveň silně naznačuje, že vložit do neuronových sítí přesně takové cíle a hodnoty, jaké bychom chtěli či jaké máme my, je obtížný problém. Trénink těchto sítí probíhá tak, že se dodá spousta dat, nastaví vhodné podmínky pro učení a systém dostává hromadu úkolů a zpětnou vazbu. Tím se v neuronové síti postupně vytváří velmi složité interní nastavení, kterému rozumíme jen velmi omezeně a nevíme, jaké hodnoty a cíle uvnitř vlastně vznikají. Tuto skutečnost popisuje známá metafora, že inženýři AI modely ani tak nestaví, jako spíš pěstují. Dobrá je i analogie s výchovou dítěte. Rodiče se snaží něco předávat, ale jak si to potomek nakonec přebere a do jaké míry převezme vštěpované hodnoty, je nejasné. Metoda odměn a trestů je v zásadě tím hlavním principem, který se uplatňuje i ve strojovém učení a postupně utváří chování AI modelů. Že se pak ve výsledku modely chovají i způsoby, které nechceme, je zároveň doloženo mnoha daty a experimenty.
 
