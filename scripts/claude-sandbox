@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+# Run an interactive shell (or a given command) in the riskyai Claude Code sandbox.
+# Mounts ONLY the current directory. Container home persists in a named volume.
+set -euo pipefail
+
+IMAGE=riskyai-dev
+
+exec podman run --rm -it \
+  --name riskyai-claude \
+  --hostname riskyai-sandbox \
+  --userns=keep-id:uid=1000,gid=1000 \
+  --security-opt no-new-privileges \
+  --cap-drop ALL \
+  --memory 8g \
+  --pids-limit 4096 \
+  -v "$(pwd):/work:Z" \
+  -v riskyai-claude-home:/home/node \
+  -w /work \
+  "$IMAGE" "${@:-bash}"

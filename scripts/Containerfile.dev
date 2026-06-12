@@ -1,0 +1,16 @@
+FROM docker.io/library/node:22-bookworm
+
+# Tools Claude Code leans on, plus optional deps for its built-in sandbox (see §4a)
+RUN apt-get update && apt-get install -y --no-install-recommends \
+        git ripgrep fd-find jq less procps ca-certificates \
+        bubblewrap socat \
+    && rm -rf /var/lib/apt/lists/*
+
+# Claude Code — the npm package ships the same native binary as the standalone installer.
+# Installing it in the image pins the version; rebuild to upgrade (see §5).
+RUN npm install -g @anthropic-ai/claude-code
+
+USER node
+WORKDIR /work
+ENV SHELL=/bin/bash
+CMD ["bash"]
