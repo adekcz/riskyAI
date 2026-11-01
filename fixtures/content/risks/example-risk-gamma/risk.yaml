@@ -1,0 +1,22 @@
+# DEMO FIXTURE — obviously fake entry; metric values are arbitrary placements for layout testing.
+id: example-risk-gamma
+category: example-category-four
+status: published
+maintainer: example-author
+metrics:
+  scope: { value: 5, rationale: "Placeholder rationale (demo fixture). Lorem ipsum dolor sit amet." }
+  severity: { value: 5, rationale: "Placeholder rationale (demo fixture). Lorem ipsum dolor sit amet." }
+  speculativeness: { value: 4.5, rationale: "Placeholder rationale (demo fixture). Lorem ipsum dolor sit amet." }
+  attention: { order_of_magnitude: 3, rationale: "Placeholder rationale (demo fixture).", sources: ["https://example.com/source"] }
+  tractability: { value: 2, rationale: "Placeholder rationale (demo fixture). Lorem ipsum dolor sit amet." }
+organizations: [example-org-one, example-org-two]
+actions:
+  - { label: { en: "Example action: learn more", cs: "Ukázková akce: zjistit více" }, url: "https://example.com/learn", kind: learn }
+  - { label: "Example action: donate", url: "https://example.com/donate", kind: donate }
+  - { label: "Example action: join a group", url: "https://example.com/join", kind: join }
+i18n:
+  en:
+    title: "Example risk Gamma"
+    elevator_pitch: >-
+      Example elevator pitch for risk Gamma. Lorem ipsum dolor sit amet, consectetur adipiscing
+      elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.

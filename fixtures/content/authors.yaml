@@ -1,0 +1,7 @@
+# DEMO FIXTURE — fake people.
+- id: example-author
+  name: "Example Author"
+  affiliation: "Example Institute"
+  url: "https://example.com/author"
+- id: example-reviewer
+  name: "Example Reviewer"

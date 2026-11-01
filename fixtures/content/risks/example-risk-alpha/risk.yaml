@@ -1,0 +1,27 @@
+# DEMO FIXTURE — obviously fake entry; metric values are arbitrary placements for layout testing.
+id: example-risk-alpha
+category: example-category-one
+status: published
+maintainer: example-author
+metrics:
+  scope: { value: 3, rationale: "Placeholder rationale (demo fixture). Lorem ipsum dolor sit amet." }
+  severity: { value: 2.5, rationale: "Placeholder rationale (demo fixture). Lorem ipsum dolor sit amet." }
+  speculativeness: { value: 1, rationale: "Placeholder rationale (demo fixture). Lorem ipsum dolor sit amet." }
+  attention: { order_of_magnitude: 4, rationale: "Placeholder rationale (demo fixture).", sources: ["https://example.com/source"] }
+  tractability: { value: 3, rationale: "Placeholder rationale (demo fixture). Lorem ipsum dolor sit amet." }
+organizations: [example-org-one, example-org-two, example-org-three]
+related: [example-risk-beta, example-risk-delta]
+actions:
+  - { label: { en: "Example action: learn more", cs: "Ukázková akce: zjistit více" }, url: "https://example.com/learn", kind: learn }
+  - { label: "Example action: donate", url: "https://example.com/donate", kind: donate }
+  - { label: "Example action: join a group", url: "https://example.com/join", kind: join }
+i18n:
+  en:
+    title: "Example risk Alpha"
+    elevator_pitch: >-
+      Example elevator pitch for risk Alpha. Lorem ipsum dolor sit amet, consectetur adipiscing
+      elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.
+  cs:
+    title: "Ukázkové riziko Alpha"
+    elevator_pitch: >-
+      Ukázkový elevator pitch pro riziko Alpha. Lorem ipsum dolor sit amet, consectetur.

@@ -1,0 +1,19 @@
+# DEMO FIXTURE — obviously fake entry; metric values are arbitrary placements for layout testing.
+id: example-risk-eta
+category: example-category-four
+status: draft
+maintainer: example-author
+metrics:
+  scope: { value: 2, rationale: "Placeholder rationale (demo fixture). Lorem ipsum dolor sit amet." }
+  speculativeness: { value: 4, rationale: "Placeholder rationale (demo fixture). Lorem ipsum dolor sit amet." }
+organizations: [example-org-one, example-org-two]
+actions:
+  - { label: { en: "Example action: learn more", cs: "Ukázková akce: zjistit více" }, url: "https://example.com/learn", kind: learn }
+  - { label: "Example action: donate", url: "https://example.com/donate", kind: donate }
+  - { label: "Example action: join a group", url: "https://example.com/join", kind: join }
+i18n:
+  en:
+    title: "Example risk Eta"
+    elevator_pitch: >-
+      Example elevator pitch for risk Eta. Lorem ipsum dolor sit amet, consectetur adipiscing
+      elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.

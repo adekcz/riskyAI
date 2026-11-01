@@ -1,0 +1,11 @@
+# DEMO FIXTURE — fake organizations, example.org links only.
+- id: example-org-one
+  name: "Example Organization One"
+  url: "https://example.org/one"
+  description: { en: "Lorem ipsum placeholder organization.", cs: "Lorem ipsum ukázková organizace." }
+- id: example-org-two
+  name: "Example Organization Two"
+  url: "https://example.org/two"
+- id: example-org-three
+  name: "Example Organization Three"
+  url: "https://example.org/three"

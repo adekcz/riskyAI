@@ -1,0 +1,7 @@
+# DEMO FIXTURE — obviously fake entry; metric values are arbitrary placements for layout testing.
+id: example-risk-iota
+category: example-category-five
+status: planned
+i18n:
+  en:
+    title: "Example risk Iota"

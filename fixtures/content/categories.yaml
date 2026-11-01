@@ -1,0 +1,26 @@
+# DEMO FIXTURE — obviously fake taxonomy. Real taxonomy lives in content/categories.yaml (human-owned).
+groups:
+  - id: group-a
+    i18n: { en: { title: "Example group A" }, cs: { title: "Ukázková skupina A" } }
+  - id: group-b
+    i18n: { en: { title: "Example group B" }, cs: { title: "Ukázková skupina B" } }
+  - id: group-c
+    i18n: { en: { title: "Example group C" }, cs: { title: "Ukázková skupina C" } }
+categories:
+  - id: example-category-one
+    group: group-a
+    i18n:
+      en: { title: "Example category one", description: "Lorem ipsum dolor sit amet, consectetur adipiscing elit." }
+      cs: { title: "Ukázková kategorie jedna", description: "Lorem ipsum dolor sit amet." }
+  - id: example-category-two
+    group: group-a
+    i18n: { en: { title: "Example category two" } }
+  - id: example-category-three
+    group: group-b
+    i18n: { en: { title: "Example category three" }, cs: { title: "Ukázková kategorie tři" } }
+  - id: example-category-four
+    group: group-c
+    i18n: { en: { title: "Example category four" }, cs: { title: "Ukázková kategorie čtyři" } }
+  - id: example-category-five
+    group: group-c
+    i18n: { en: { title: "Example category five" } }
