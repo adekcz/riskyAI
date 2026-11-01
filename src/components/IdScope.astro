@@ -1,0 +1,11 @@
+---
+// Several MDX texts share one page (level tabs + story), and each brings its own heading ids and
+// footnote ids (`text`, `user-content-fn-1`, …). Prefix every id and in-page reference in the
+// slotted HTML so anchors and footnote links stay unique and point into the right panel.
+interface Props { prefix: string }
+const { prefix } = Astro.props;
+const html = (await Astro.slots.render('default'))
+  .replace(/\s(id|aria-describedby|aria-labelledby|aria-controls)="([^"]+)"/g, (_, attr, v) => ` ${attr}="${v.split(/\s+/).map((x: string) => prefix + x).join(' ')}"`)
+  .replace(/\shref="#([^"]+)"/g, ` href="#${prefix}$1"`);
+---
+<Fragment set:html={html} />

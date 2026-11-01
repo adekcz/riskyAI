@@ -1,0 +1,100 @@
+---
+import Base from '../../layouts/Base.astro';
+import GroupFilter from '../GroupFilter.astro';
+import Landscape, { type Point } from '../Landscape.astro';
+import RiskCard from '../RiskCard.astro';
+import type { Lang } from '../../lib/schema.ts';
+import { groupSlot, regTitle, registries, titleOf, upcomingRisks, visibleRisks } from '../../lib/data.ts';
+import { categoryHref, riskHref } from '../../lib/urls.ts';
+import { useT } from '../../i18n/ui.ts';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = useT(lang);
+const reg = await registries();
+const risks = await visibleRisks();
+const upcoming = await upcomingRisks();
+
+const groupOf = (catId: string) => reg.category.get(catId)?.data.group ?? '';
+const points: Point[] = risks.map((r) => {
+  const g = groupOf(r.data.category);
+  return {
+    id: r.id,
+    title: titleOf(r, lang),
+    href: riskHref(lang, r.id),
+    group: g,
+    groupTitle: regTitle(reg.group.get(g), lang),
+    slot: groupSlot(reg.groups, g),
+    scope: r.data.metrics.scope?.value,
+    speculativeness: r.data.metrics.speculativeness?.value,
+    attention: r.data.metrics.attention?.order_of_magnitude,
+    status: r.data.status,
+  };
+});
+const groups = reg.groups.map((g, i) => ({
+  id: g.id,
+  title: regTitle(g, lang),
+  slot: i,
+  count: risks.filter((r) => groupOf(r.data.category) === g.id).length,
+}));
+---
+<Base lang={lang}>
+  <section class="mx-auto max-w-6xl px-4 pt-10 pb-6">
+    <h1 class="text-3xl sm:text-4xl font-semibold tracking-tight max-w-3xl">{t('site.tagline')}</h1>
+    <p class="mt-4 max-w-3xl text-lg text-ink-2">{t('home.intro')}</p>
+  </section>
+
+  <div class="mx-auto max-w-6xl px-4 sticky top-0 z-20 py-3 bg-bg/95 backdrop-blur border-b border-line">
+    <GroupFilter lang={lang} groups={groups} />
+  </div>
+
+  <section id="landscape" aria-labelledby="landscape-h" class="mx-auto max-w-6xl px-4 pt-8 scroll-mt-16">
+    <h2 id="landscape-h" class="text-2xl font-semibold">{t('landscape.title')}</h2>
+    <p id="landscape-sub" class="mt-1 max-w-3xl text-ink-2">{t('landscape.subtitle')}</p>
+    <div class="mt-4 rounded-xl border border-line bg-surface p-3 sm:p-5">
+      <Landscape points={points} lang={lang} />
+    </div>
+  </section>
+
+  <section id="catalog" aria-labelledby="catalog-h" class="mx-auto max-w-6xl px-4 pt-12">
+    <h2 id="catalog-h" class="text-2xl font-semibold">{t('home.catalog')}</h2>
+    <ul class="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 p-0" data-catalog>
+      {risks.map((r) => {
+        const g = groupOf(r.data.category);
+        return (
+          <RiskCard risk={r} lang={lang} group={g} colorSlot={groupSlot(reg.groups, g)}
+            groupTitle={regTitle(reg.group.get(g), lang)} categoryTitle={regTitle(reg.category.get(r.data.category), lang)} />
+        );
+      })}
+    </ul>
+    <p data-catalog-empty hidden class="mt-4 text-ink-3">{t('home.empty')}</p>
+  </section>
+
+  {upcoming.length > 0 && (
+    <section aria-labelledby="planned-h" class="mx-auto max-w-6xl px-4 pt-12">
+      <h2 id="planned-h" class="text-2xl font-semibold">{t('home.planned')}</h2>
+      <p class="mt-1 text-ink-2">{t('home.planned.note')}</p>
+      <ul class="mt-4 grid gap-x-6 gap-y-2 sm:grid-cols-2 lg:grid-cols-3 text-ink-2">
+        {upcoming.map((r) => {
+          const g = groupOf(r.data.category);
+          return (
+            <li data-group={g} class="flex items-baseline gap-2">
+              <span class="text-ink">{titleOf(r, lang)}</span>
+              <a class="text-xs text-ink-3 hover:text-accent" href={categoryHref(lang, r.data.category)}>
+                {regTitle(reg.category.get(r.data.category), lang)}
+              </a>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  )}
+</Base>
+
+<script>
+  document.addEventListener('riskyai:filter', () => {
+    const cards = [...document.querySelectorAll<HTMLElement>('[data-catalog] > li')];
+    const empty = document.querySelector<HTMLElement>('[data-catalog-empty]');
+    if (empty) empty.hidden = cards.some((c) => c.style.display !== 'none');
+  });
+</script>

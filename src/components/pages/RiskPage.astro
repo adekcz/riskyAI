@@ -1,0 +1,203 @@
+---
+import { render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import IdScope from '../IdScope.astro';
+import ImpactStory from '../ImpactStory.astro';
+import MetricsPanel from '../MetricsPanel.astro';
+import Callout from '../mdx/Callout.astro';
+import Figure from '../mdx/Figure.astro';
+import type { Lang } from '../../lib/schema.ts';
+import { localize, pitchOf, regTitle, registries, textsFor, titleOf, visibleRisks, type RiskEntry } from '../../lib/data.ts';
+import { categoryHref, href, riskHref } from '../../lib/urls.ts';
+import { useT, type UiKey } from '../../i18n/ui.ts';
+
+interface Props { risk: RiskEntry; lang: Lang }
+const { risk, lang } = Astro.props;
+const t = useT(lang);
+const reg = await registries();
+const { levels, story } = await textsFor(risk.id, lang);
+const visible = new Set((await visibleRisks()).map((r) => r.id));
+const title = titleOf(risk, lang);
+const pitch = pitchOf(risk, lang);
+const cat = reg.category.get(risk.data.category);
+const group = cat && reg.group.get(cat.data.group);
+const components = { Callout, Figure };
+
+const rendered = await Promise.all(
+  levels.map(async (l) => ({ ...l, Content: l.text ? (await render(l.text.entry)).Content : undefined })),
+);
+const StoryContent = story ? (await render(story.entry)).Content : undefined;
+const firstLevel = rendered.find((l) => l.text)?.level ?? 1;
+const person = (id: string) => reg.author.get(id)?.data;
+const people = (ids: string[]) => ids.map(person).filter(Boolean);
+const date = (d?: Date) => d?.toLocaleDateString(lang === 'cs' ? 'cs-CZ' : 'en-GB', { year: 'numeric', month: 'long', day: 'numeric' });
+const levelKey = (n: number) => `level.${n}` as UiKey;
+---
+<Base lang={lang} title={title} description={pitch.text}>
+  <article class="mx-auto max-w-3xl px-4 pt-8" data-pagefind-body data-risk={risk.id}>
+    <nav aria-label="Breadcrumb" class="text-sm text-ink-3">
+      <a class="hover:text-accent" href={href(lang)}>{t('nav.risks')}</a>
+      {group && <> / <span>{regTitle(group, lang)}</span></>}
+      {cat && <> / <a class="hover:text-accent" href={categoryHref(lang, cat.id)}>{regTitle(cat, lang)}</a></>}
+    </nav>
+
+    <h1 class="mt-3 text-3xl sm:text-4xl font-semibold tracking-tight">{title}</h1>
+    {risk.data.status !== 'published' && (
+      <p class="mt-2 inline-block rounded border border-[var(--warn-line)] bg-[var(--warn-bg)] px-2 py-0.5 text-sm" data-pagefind-ignore>
+        {t(`risk.status.${risk.data.status}` as UiKey)}
+      </p>
+    )}
+
+    {pitch.text && (
+      <section aria-label={t('risk.pitch')} class="mt-4">
+        <p class="text-lg sm:text-xl leading-relaxed text-ink-2" lang={pitch.lang}>{pitch.text}</p>
+      </section>
+    )}
+
+    {story && StoryContent && (
+      <ImpactStory lang={lang} textLang={story.lang}><IdScope prefix="story-"><StoryContent components={components} /></IdScope></ImpactStory>
+    )}
+
+    <!-- Level tabs: one canonical URL, ?level=N deep links (docs/02 §5). Without JS all levels stack. -->
+    <section class="mt-10" data-levels data-default-level={firstLevel}>
+      <div role="tablist" aria-label={t('level.choose')} class="flex flex-wrap gap-2 border-b border-line" data-pagefind-ignore>
+        {rendered.map((l) => (
+          <button type="button" role="tab" id={`tab-${l.level}`} aria-controls={`level-${l.level}`}
+            aria-selected={l.level === firstLevel ? 'true' : 'false'} tabindex={l.level === firstLevel ? 0 : -1}
+            disabled={!l.text} data-level-tab={l.level}
+            class="-mb-px rounded-t-lg border border-transparent px-4 py-2 text-left aria-selected:border-line aria-selected:border-b-bg aria-selected:bg-bg disabled:opacity-50 disabled:cursor-not-allowed hover:text-accent">
+            <span class="block font-semibold">{t(levelKey(l.level))}</span>
+            <span class="block text-xs text-ink-3">
+              {l.text ? `${l.text.minutes} ${t('level.minutes')}` : t('level.missing')}
+            </span>
+          </button>
+        ))}
+      </div>
+
+      {rendered.map((l) => l.text && l.Content && (
+        <div role="tabpanel" id={`level-${l.level}`} aria-labelledby={`tab-${l.level}`} data-level-panel={l.level}
+          hidden={l.level !== firstLevel} tabindex="0" class="pt-6 outline-none">
+          <h2 class="sr-only">{t(levelKey(l.level))}</h2>
+          {l.text.entry.data.status !== 'published' && (
+            <p class="mb-3 text-sm text-[var(--warn-line)]" data-pagefind-ignore>{t(`risk.status.${l.text.entry.data.status}` as UiKey)}</p>
+          )}
+          {l.text.fallback && (
+            <p class="mb-4 rounded-lg border border-[var(--notice-line)] bg-[var(--notice-bg)] px-4 py-2 text-sm" data-pagefind-ignore>{t('risk.notTranslated')}</p>
+          )}
+          {l.text.stale && (
+            <p class="mb-4 rounded-lg border border-[var(--warn-line)] bg-[var(--warn-bg)] px-4 py-2 text-sm" data-pagefind-ignore>{t('risk.stale')}</p>
+          )}
+          <div class="prose prose-risky max-w-none" lang={l.text.lang}>
+            {l.text.entry.data.title && <p class="lead">{l.text.entry.data.title}</p>}
+            <IdScope prefix={`l${l.level}-`}><l.Content components={components} /></IdScope>
+          </div>
+
+          {l.text.entry.data.further_reading.length > 0 && (
+            <aside class="mt-8 rounded-xl border border-line bg-surface p-5">
+              <h3 class="font-semibold">{t('risk.reading')}</h3>
+              <ul class="mt-2 space-y-1 text-sm">
+                {l.text.entry.data.further_reading.map((r) => (
+                  <li><a class="text-accent" href={r.url}>{r.title}</a> <span class="text-ink-3">({r.kind})</span></li>
+                ))}
+              </ul>
+            </aside>
+          )}
+
+          <p class="mt-6 text-sm text-ink-3">
+            {l.text.entry.data.authors.length > 0 && <>{t('risk.authors')}: {people(l.text.entry.data.authors).map((p) => p!.name).join(', ')}. </>}
+            {l.text.entry.data.reviewers.length > 0 && <>{t('risk.reviewers')}: {people(l.text.entry.data.reviewers).map((p) => p!.name).join(', ')}. </>}
+            {l.text.entry.data.last_reviewed && <>{t('risk.lastReviewed')}: <time datetime={l.text.entry.data.last_reviewed.toISOString().slice(0, 10)}>{date(l.text.entry.data.last_reviewed)}</time>.</>}
+          </p>
+        </div>
+      ))}
+    </section>
+
+    <MetricsPanel metrics={risk.data.metrics} lang={lang} />
+
+    {risk.data.actions.length > 0 && (
+      <section aria-labelledby="actions-h" class="mt-12">
+        <h2 id="actions-h" class="text-xl font-semibold">{t('risk.actions')}</h2>
+        <ul class="mt-3 grid gap-2 sm:grid-cols-2">
+          {risk.data.actions.map((a) => (
+            <li>
+              <a href={a.url} class="flex items-center gap-3 rounded-lg border border-line bg-surface px-4 py-3 no-underline hover:border-accent">
+                <span class="rounded bg-surface-2 px-2 py-0.5 text-xs font-medium text-ink-2">{t(`action.${a.kind}` as UiKey)}</span>
+                <span class="text-ink">{localize(a.label, lang)}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+    )}
+
+    {risk.data.organizations.length > 0 && (
+      <section aria-labelledby="orgs-h" class="mt-12">
+        <h2 id="orgs-h" class="text-xl font-semibold">{t('risk.organizations')}</h2>
+        <ul class="mt-3 space-y-2">
+          {risk.data.organizations.map((id) => reg.organization.get(id)).filter(Boolean).map((o) => (
+            <li>
+              <a class="font-medium text-accent" href={o!.data.url}>{o!.data.name}</a>
+              {o!.data.description && <span class="text-ink-2"> — {localize(o!.data.description, lang)}</span>}
+            </li>
+          ))}
+        </ul>
+      </section>
+    )}
+
+    {risk.data.related.filter((id) => visible.has(id)).length > 0 && (
+      <section aria-labelledby="related-h" class="mt-12">
+        <h2 id="related-h" class="text-xl font-semibold">{t('risk.related')}</h2>
+        <ul class="mt-3 flex flex-wrap gap-2">
+          {(await visibleRisks()).filter((r) => risk.data.related.includes(r.id)).map((r) => (
+            <li><a class="inline-block rounded-full border border-line px-3 py-1 text-sm hover:border-accent hover:text-accent" href={riskHref(lang, r.id)}>{titleOf(r, lang)}</a></li>
+          ))}
+        </ul>
+      </section>
+    )}
+
+    {risk.data.maintainer && person(risk.data.maintainer) && (
+      <p class="mt-12 text-sm text-ink-3">
+        {t('risk.maintainer')}: {person(risk.data.maintainer)!.name}{person(risk.data.maintainer)!.affiliation && ` (${person(risk.data.maintainer)!.affiliation})`}
+      </p>
+    )}
+  </article>
+</Base>
+
+<script>
+  // Level tabs with ?level=N deep links and keyboard support (WAI-ARIA tabs pattern).
+  const root = document.querySelector<HTMLElement>('[data-levels]');
+  if (root) {
+    const tabs = [...root.querySelectorAll<HTMLButtonElement>('[data-level-tab]')].filter((t) => !t.disabled);
+    const panels = [...root.querySelectorAll<HTMLElement>('[data-level-panel]')];
+    const select = (level: string, focus = false, push = true) => {
+      for (const t of tabs) {
+        const on = t.dataset.levelTab === level;
+        t.setAttribute('aria-selected', String(on));
+        t.tabIndex = on ? 0 : -1;
+        if (on && focus) t.focus();
+      }
+      for (const p of panels) p.hidden = p.dataset.levelPanel !== level;
+      if (push) {
+        const url = new URL(location.href);
+        if (level === root.dataset.defaultLevel) url.searchParams.delete('level');
+        else url.searchParams.set('level', level);
+        history.replaceState(null, '', url);
+        // Which depth do readers actually choose? (docs/02 §7)
+        (window as any).umami?.track?.('level-tab', { risk: root.closest('[data-risk]')?.getAttribute('data-risk'), level });
+      }
+    };
+    const wanted = new URL(location.href).searchParams.get('level');
+    if (wanted && tabs.some((t) => t.dataset.levelTab === wanted)) select(wanted, false, false);
+    tabs.forEach((t, i) => {
+      t.addEventListener('click', () => select(t.dataset.levelTab!));
+      t.addEventListener('keydown', (e) => {
+        const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+        if (e.key === 'Home') select(tabs[0].dataset.levelTab!, true);
+        else if (e.key === 'End') select(tabs.at(-1)!.dataset.levelTab!, true);
+        else if (d) select(tabs[(i + d + tabs.length) % tabs.length].dataset.levelTab!, true);
+        else return;
+        e.preventDefault();
+      });
+    });
+  }
+</script>

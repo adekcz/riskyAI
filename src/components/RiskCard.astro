@@ -1,0 +1,32 @@
+---
+import MetricMeter from './MetricMeter.astro';
+import type { Lang } from '../lib/schema.ts';
+import { pitchOf, titleOf, type RiskEntry } from '../lib/data.ts';
+import { riskHref } from '../lib/urls.ts';
+import { useT } from '../i18n/ui.ts';
+
+interface Props { risk: RiskEntry; lang: Lang; group: string; colorSlot: number; groupTitle: string; categoryTitle: string }
+const { risk, lang, group, colorSlot: slot, groupTitle, categoryTitle } = Astro.props;
+const t = useT(lang);
+const pitch = pitchOf(risk, lang);
+const m = risk.data.metrics;
+const color = slot >= 0 && slot < 3 ? `var(--series-${slot + 1})` : 'var(--series-other)';
+const status = risk.data.status;
+---
+<li data-group={group} class="list-none">
+  <a href={riskHref(lang, risk.id)} class="group block h-full rounded-xl border border-line bg-surface p-5 no-underline hover:border-accent transition-colors">
+    <p class="flex items-center gap-2 text-xs text-ink-3">
+      <span class="inline-block size-2.5 rounded-full" style={`background:${color}`} aria-hidden="true"></span>
+      <span>{groupTitle} · {categoryTitle}</span>
+    </p>
+    <h3 class="mt-2 text-lg font-semibold text-ink group-hover:text-accent">{titleOf(risk, lang)}</h3>
+    {status !== 'published' && (
+      <p class="mt-1 text-xs font-medium text-[var(--warn-line)]">{t(`risk.status.${status}`)}</p>
+    )}
+    {pitch.text && <p class="mt-2 text-sm text-ink-2 line-clamp-4" lang={pitch.lang}>{pitch.text}</p>}
+    <dl class="mt-4 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-xs text-ink-3 items-center">
+      {m.scope && (<><dt>{t('metric.scope')}</dt><dd><MetricMeter value={m.scope.value} label={`${t('metric.scope')} ${m.scope.value} / 5`} /></dd></>)}
+      {m.speculativeness && (<><dt>{t('metric.speculativeness')}</dt><dd><MetricMeter value={m.speculativeness.value} label={`${t('metric.speculativeness')} ${m.speculativeness.value} / 5`} /></dd></>)}
+    </dl>
+  </a>
+</li>

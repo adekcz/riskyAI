@@ -1,0 +1,30 @@
+---
+import Base from '../../layouts/Base.astro';
+import type { Lang } from '../../lib/schema.ts';
+import { asset } from '../../lib/urls.ts';
+import { useT } from '../../i18n/ui.ts';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = useT(lang);
+---
+<Base lang={lang} title={t('search.title')}>
+  <section class="mx-auto max-w-3xl px-4 pt-8">
+    <h1 class="text-3xl font-semibold">{t('search.title')}</h1>
+    <div id="search" class="mt-6" data-bundle={asset('pagefind/')} data-lang={lang}></div>
+    <noscript><p class="mt-4 text-ink-2">{t('search.nojs')}</p></noscript>
+  </section>
+  <link rel="stylesheet" href={asset('pagefind/pagefind-ui.css')} />
+  <script is:inline src={asset('pagefind/pagefind-ui.js')}></script>
+  <script is:inline>
+    (function () {
+      var el = document.getElementById('search');
+      if (!window.PagefindUI || !el) return;
+      new PagefindUI({ element: '#search', bundlePath: el.dataset.bundle, showImages: false, showSubResults: true });
+      var q = new URLSearchParams(location.search).get('q');
+      if (q) { var input = el.querySelector('input'); if (input) { input.value = q; input.dispatchEvent(new Event('input')); } }
+    })();
+  </script>
+  <style is:global>
+    #search { --pagefind-ui-primary: var(--accent); --pagefind-ui-text: var(--ink); --pagefind-ui-background: var(--surface); --pagefind-ui-border: var(--line); --pagefind-ui-tag: var(--surface-2); --pagefind-ui-font: inherit; }
+  </style>
+</Base>

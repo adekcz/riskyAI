@@ -1,0 +1,17 @@
+---
+// A 1–5 value as a five-segment meter; decimals fill partially. Text carries the meaning, the bar
+// only reinforces it (never color-alone).
+interface Props { value: number; label: string }
+const { value, label } = Astro.props;
+const fill = (i: number) => Math.max(0, Math.min(1, value - i));
+---
+<span class="inline-flex items-center gap-2" role="img" aria-label={label}>
+  <span class="flex gap-[2px]" aria-hidden="true">
+    {[0, 1, 2, 3, 4].map((i) => (
+      <span class="relative h-2.5 w-5 rounded-[2px] bg-surface-2 overflow-hidden border border-line">
+        <span class="absolute inset-y-0 left-0 bg-accent" style={`width:${fill(i) * 100}%`} />
+      </span>
+    ))}
+  </span>
+  <span class="tabular-nums font-semibold text-ink">{Number.isInteger(value) ? value : value.toFixed(1)}</span>
+</span>

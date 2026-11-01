@@ -1,0 +1,9 @@
+---
+import RiskPage from '../../components/pages/RiskPage.astro';
+import { visibleRisks } from '../../lib/data.ts';
+
+export async function getStaticPaths() {
+  return (await visibleRisks()).map((risk) => ({ params: { slug: risk.id }, props: { risk } }));
+}
+---
+<RiskPage risk={Astro.props.risk} lang="en" />

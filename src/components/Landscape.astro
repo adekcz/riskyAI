@@ -1,0 +1,205 @@
+---
+// Risk Landscape v1 (docs/02 §9): x = speculativeness, y = scope, size = attention, color = group.
+// Rendered to static SVG at build time — no charting library, no JS needed to see it. A small
+// script adds hover/focus tooltips; filtering is driven by the shared group filter row
+// (GroupFilter.astro), which toggles `data-group` elements page-wide.
+//
+// Color: categorical slots 1–3 by group order in categories.yaml (palette validated all-pairs for
+// three slots); any further group folds to neutral "other". Identity is never color-alone: every
+// bubble is direct-labeled, the legend names groups, and a table view carries the same data.
+import type { Lang } from '../lib/schema.ts';
+import { useT } from '../i18n/ui.ts';
+
+export interface Point {
+  id: string;
+  title: string;
+  href: string;
+  group: string;
+  groupTitle: string;
+  slot: number;
+  scope?: number;
+  speculativeness?: number;
+  attention?: number;
+  status: string;
+}
+
+interface Props { points: Point[]; lang: Lang }
+const { points, lang } = Astro.props;
+const t = useT(lang);
+
+const W = 820, H = 540;
+const M = { top: 24, right: 28, bottom: 64, left: 64 };
+const iw = W - M.left - M.right, ih = H - M.top - M.bottom;
+const x = (v: number) => M.left + ((v - 0.5) / 5) * iw;
+const y = (v: number) => M.top + ih - ((v - 0.5) / 5) * ih;
+const r = (oom?: number) => (oom == null ? 7 : 7 + oom * 2.6);
+const color = (slot: number) => (slot >= 0 && slot < 3 ? `var(--series-${slot + 1})` : 'var(--series-other)');
+
+const plotted = points.filter((p) => p.scope != null && p.speculativeness != null);
+const missing = points.filter((p) => p.scope == null || p.speculativeness == null);
+
+// Nudge exact/near duplicates apart so no bubble hides another.
+const placed = plotted.map((p) => ({ ...p, cx: x(p.speculativeness!), cy: y(p.scope!), rr: r(p.attention) }));
+placed.forEach((p, i) => {
+  const twins = placed.slice(0, i).filter((q) => Math.hypot(q.cx - p.cx, q.cy - p.cy) < 6);
+  if (twins.length) {
+    const a = (twins.length * 2 * Math.PI) / 6;
+    p.cx += Math.cos(a) * (p.rr + 4);
+    p.cy += Math.sin(a) * (p.rr + 4);
+  }
+});
+
+// Greedy direct-label placement: right, left, above, below — first spot that collides with no
+// bubble and no earlier label wins; otherwise the label is dropped (tooltip + table still name it).
+type Box = { x1: number; y1: number; x2: number; y2: number };
+const boxes: Box[] = [];
+const hit = (a: Box, b: Box) => a.x1 < b.x2 && a.x2 > b.x1 && a.y1 < b.y2 && a.y2 > b.y1;
+const bubbleBoxes = placed.map((p) => ({ x1: p.cx - p.rr, y1: p.cy - p.rr, x2: p.cx + p.rr, y2: p.cy + p.rr }));
+const labels = [...placed]
+  .sort((a, b) => b.rr - a.rr)
+  .map((p) => {
+    const w = p.title.length * 6.6, h = 14;
+    const cands = [
+      { tx: p.cx + p.rr + 5, ty: p.cy + 4, anchor: 'start' },
+      { tx: p.cx - p.rr - 5, ty: p.cy + 4, anchor: 'end' },
+      { tx: p.cx, ty: p.cy - p.rr - 6, anchor: 'middle' },
+      { tx: p.cx, ty: p.cy + p.rr + 15, anchor: 'middle' },
+    ];
+    for (const c of cands) {
+      const x1 = c.anchor === 'start' ? c.tx : c.anchor === 'end' ? c.tx - w : c.tx - w / 2;
+      const box = { x1, y1: c.ty - 11, x2: x1 + w, y2: c.ty - 11 + h };
+      if (box.x1 < M.left || box.x2 > W - 4 || box.y1 < 2 || box.y2 > M.top + ih) continue;
+      const own = bubbleBoxes[placed.indexOf(p)];
+      if (boxes.some((b) => hit(b, box)) || bubbleBoxes.some((b) => b !== own && hit(b, box))) continue;
+      boxes.push(box);
+      return { id: p.id, group: p.group, ...c, text: p.title };
+    }
+    return undefined;
+  })
+  .filter(Boolean);
+
+const ticks = [1, 2, 3, 4, 5];
+const drawOrder = [...placed].sort((a, b) => b.rr - a.rr); // big first, small on top
+const fmt = (v?: number) => (v == null ? '—' : Number.isInteger(v) ? String(v) : v.toFixed(1));
+---
+
+<figure class="landscape not-prose" data-landscape>
+  <div class="relative">
+    <svg viewBox={`0 0 ${W} ${H}`} class="w-full h-auto select-none" role="group" aria-labelledby="landscape-h landscape-sub">
+      <!-- grid -->
+      <g aria-hidden="true" stroke="var(--line)" stroke-width="1">
+        {ticks.map((v) => <line x1={x(v)} x2={x(v)} y1={M.top} y2={M.top + ih} />)}
+        {ticks.map((v) => <line x1={M.left} x2={M.left + iw} y1={y(v)} y2={y(v)} />)}
+      </g>
+      <!-- axes -->
+      <g aria-hidden="true" fill="var(--ink-3)" font-size="12">
+        {ticks.map((v) => <text x={x(v)} y={M.top + ih + 18} text-anchor="middle">{v}</text>)}
+        {ticks.map((v) => <text x={M.left - 10} y={y(v) + 4} text-anchor="end">{v}</text>)}
+        <text x={x(1)} y={M.top + ih + 36} text-anchor="middle" font-size="11">{t('landscape.x.low')}</text>
+        <text x={x(5)} y={M.top + ih + 36} text-anchor="middle" font-size="11">{t('landscape.x.high')}</text>
+        <text x={M.left + iw / 2} y={H - 6} text-anchor="middle" fill="var(--ink-2)" font-size="13" font-weight="600">{t('landscape.x')}</text>
+        <text transform={`translate(16 ${M.top + ih / 2}) rotate(-90)`} text-anchor="middle" fill="var(--ink-2)" font-size="13" font-weight="600">{t('landscape.y')}</text>
+      </g>
+      <!-- bubbles -->
+      <g>
+        {drawOrder.map((p) => (
+          <a href={p.href} data-group={p.group} data-point={p.id}
+             aria-label={`${p.title} — ${p.groupTitle}. ${t('metric.speculativeness')} ${fmt(p.speculativeness)}, ${t('metric.scope')} ${fmt(p.scope)}, ${t('metric.attention')} ${p.attention != null ? `~10^${p.attention}` : '—'}`}
+             data-tip-title={p.title} data-tip-group={p.groupTitle}
+             data-tip-body={`${t('metric.speculativeness')}: ${fmt(p.speculativeness)} · ${t('metric.scope')}: ${fmt(p.scope)} · ${t('metric.attention')}: ${p.attention != null ? `~10^${p.attention}` : '—'}`}
+             class="landscape-point">
+            <circle cx={p.cx} cy={p.cy} r={p.rr + 8} fill="transparent" />
+            <circle cx={p.cx} cy={p.cy} r={p.rr} fill={color(p.slot)} fill-opacity="0.82"
+                    stroke="var(--surface)" stroke-width="2" stroke-dasharray={p.attention == null ? '3 2' : undefined}
+                    class="landscape-dot" />
+          </a>
+        ))}
+      </g>
+      <!-- direct labels -->
+      <g aria-hidden="true" font-size="11.5" fill="var(--ink-2)" style="pointer-events:none">
+        {labels.map((l) => <text x={l!.tx} y={l!.ty} text-anchor={l!.anchor} data-group={l!.group} data-label-for={l!.id}>{l!.text}</text>)}
+      </g>
+    </svg>
+    <div data-tip role="tooltip" hidden
+         class="pointer-events-none absolute z-10 max-w-64 rounded-md border border-line bg-surface px-3 py-2 text-sm shadow-md">
+      <p data-tip-title class="font-semibold text-ink"></p>
+      <p data-tip-group class="text-xs text-ink-3"></p>
+      <p data-tip-body class="mt-1 text-xs text-ink-2"></p>
+    </div>
+  </div>
+  <figcaption class="mt-2 text-xs text-ink-3">{t('landscape.size')}</figcaption>
+
+  {missing.length > 0 && (
+    <p class="mt-2 text-xs text-ink-3">
+      {t('landscape.missing')}: {missing.map((p, i) => <>{i > 0 && ', '}<a class="text-accent" href={p.href} data-group={p.group}>{p.title}</a></>)}
+    </p>
+  )}
+
+  <details class="mt-4 text-sm">
+    <summary class="cursor-pointer text-accent">{t('landscape.table')}</summary>
+    <div class="overflow-x-auto">
+      <table class="mt-2 w-full text-left border-collapse">
+        <thead>
+          <tr class="border-b border-line text-ink-3">
+            <th class="py-1 pr-3 font-medium">{t('nav.risks')}</th>
+            <th class="py-1 pr-3 font-medium">{t('home.filter.group')}</th>
+            <th class="py-1 pr-3 font-medium tabular-nums">{t('metric.speculativeness')}</th>
+            <th class="py-1 pr-3 font-medium tabular-nums">{t('metric.scope')}</th>
+            <th class="py-1 font-medium tabular-nums">{t('metric.attention')}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {points.map((p) => (
+            <tr class="border-b border-line" data-group={p.group}>
+              <td class="py-1 pr-3"><a class="text-accent" href={p.href}>{p.title}</a></td>
+              <td class="py-1 pr-3">
+                <span class="inline-block size-2 rounded-full mr-1" style={`background:${color(p.slot)}`} aria-hidden="true"></span>{p.groupTitle}
+              </td>
+              <td class="py-1 pr-3 tabular-nums">{fmt(p.speculativeness)}</td>
+              <td class="py-1 pr-3 tabular-nums">{fmt(p.scope)}</td>
+              <td class="py-1 tabular-nums">{p.attention != null ? <>~10<sup>{p.attention}</sup></> : '—'}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </details>
+</figure>
+
+<style>
+  .landscape-point { cursor: pointer; outline: none; }
+  .landscape-point:hover .landscape-dot,
+  .landscape-point:focus-visible .landscape-dot { fill-opacity: 1; stroke: var(--ink); }
+  .landscape-point:focus-visible .landscape-dot { stroke-width: 3; }
+  .landscape-dot { transition: fill-opacity 120ms; }
+  @media (forced-colors: active) {
+    .landscape-dot { forced-color-adjust: none; stroke: CanvasText; }
+  }
+</style>
+
+<script>
+  for (const fig of document.querySelectorAll<HTMLElement>('[data-landscape]')) {
+    const tip = fig.querySelector<HTMLElement>('[data-tip]')!;
+    const box = tip.parentElement!;
+    const set = (sel: string, v = '') => (tip.querySelector(sel)!.textContent = v);
+    const show = (el: Element) => {
+      set('[data-tip-title]', el.getAttribute('data-tip-title') ?? '');
+      set('[data-tip-group]', el.getAttribute('data-tip-group') ?? '');
+      set('[data-tip-body]', el.getAttribute('data-tip-body') ?? '');
+      tip.hidden = false;
+      const dot = el.querySelector('.landscape-dot')!.getBoundingClientRect();
+      const outer = box.getBoundingClientRect();
+      const left = Math.min(dot.left - outer.left + dot.width / 2 + 10, outer.width - tip.offsetWidth - 4);
+      const top = dot.top - outer.top - tip.offsetHeight - 6;
+      tip.style.left = `${Math.max(4, left)}px`;
+      tip.style.top = `${top < 0 ? dot.bottom - outer.top + 6 : top}px`;
+    };
+    const hide = () => (tip.hidden = true);
+    for (const el of fig.querySelectorAll('.landscape-point')) {
+      el.addEventListener('pointerenter', () => show(el));
+      el.addEventListener('pointerleave', hide);
+      el.addEventListener('focus', () => show(el));
+      el.addEventListener('blur', hide);
+    }
+  }
+</script>

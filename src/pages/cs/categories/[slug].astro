@@ -1,0 +1,9 @@
+---
+import { getCollection } from 'astro:content';
+import CategoryPage from '../../../components/pages/CategoryPage.astro';
+
+export async function getStaticPaths() {
+  return (await getCollection('categories')).map((category) => ({ params: { slug: category.id }, props: { category } }));
+}
+---
+<CategoryPage category={Astro.props.category} lang="cs" />

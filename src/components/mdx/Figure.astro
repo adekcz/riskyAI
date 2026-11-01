@@ -1,0 +1,14 @@
+---
+// <Figure> — every image carries its license and source (docs/02 §8, docs/03 §10.5).
+// Both props are required, so an unlicensed image fails the build.
+interface Props { src: string; alt: string; license: string; source: string; caption?: string; width?: number; height?: number }
+const { src, alt, license, source, caption, width, height } = Astro.props;
+const isUrl = /^https?:\/\//.test(source);
+---
+<figure class="my-6">
+  <img src={src} alt={alt} width={width} height={height} loading="lazy" class="rounded-lg" />
+  <figcaption class="text-sm text-ink-3 mt-2">
+    {caption && <span>{caption} </span>}
+    <span>({isUrl ? <a href={source}>source</a> : source}, {license})</span>
+  </figcaption>
+</figure>

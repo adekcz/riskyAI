@@ -1,0 +1,48 @@
+---
+// One filter row that scopes everything below it on the page (landscape + catalogue): toggles any
+// element carrying a matching `data-group`. Doubles as the color legend, so it is always present.
+import type { Lang } from '../lib/schema.ts';
+import { useT } from '../i18n/ui.ts';
+
+interface Props { lang: Lang; groups: { id: string; title: string; slot: number; count: number }[] }
+const { lang, groups } = Astro.props;
+const t = useT(lang);
+const color = (slot: number) => (slot >= 0 && slot < 3 ? `var(--series-${slot + 1})` : 'var(--series-other)');
+---
+<div data-group-filter class="flex flex-wrap items-center gap-2 text-sm" role="group" aria-label={t('home.filter.group')}>
+  <button type="button" data-filter="*" aria-pressed="true"
+    class="rounded-full border border-line px-3 py-1 aria-pressed:bg-ink aria-pressed:text-bg aria-pressed:border-ink">
+    {t('home.filter.all')}
+  </button>
+  {groups.map((g) => (
+    <button type="button" data-filter={g.id} aria-pressed="false"
+      class="inline-flex items-center gap-2 rounded-full border border-line bg-surface px-3 py-1 aria-pressed:border-ink aria-pressed:ring-1 aria-pressed:ring-ink">
+      <span class="inline-block size-3 rounded-full" style={`background:${color(g.slot)}`} aria-hidden="true"></span>
+      {g.title}
+      <span class="text-ink-3 tabular-nums">{g.count}</span>
+    </button>
+  ))}
+</div>
+
+<script>
+  const row = document.querySelector<HTMLElement>('[data-group-filter]');
+  if (row) {
+    const buttons = [...row.querySelectorAll<HTMLButtonElement>('button[data-filter]')];
+    const apply = () => {
+      const active = buttons.filter((b) => b.dataset.filter !== '*' && b.getAttribute('aria-pressed') === 'true').map((b) => b.dataset.filter);
+      buttons.find((b) => b.dataset.filter === '*')!.setAttribute('aria-pressed', String(active.length === 0));
+      for (const el of document.querySelectorAll<HTMLElement | SVGElement>('[data-group]')) {
+        const show = active.length === 0 || active.includes(el.dataset.group);
+        el.style.display = show ? '' : 'none';
+      }
+      document.dispatchEvent(new CustomEvent('riskyai:filter', { detail: active }));
+    };
+    for (const b of buttons) {
+      b.addEventListener('click', () => {
+        if (b.dataset.filter === '*') buttons.forEach((o) => o.setAttribute('aria-pressed', 'false'));
+        else b.setAttribute('aria-pressed', String(b.getAttribute('aria-pressed') !== 'true'));
+        apply();
+      });
+    }
+  }
+</script>

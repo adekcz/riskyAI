@@ -1,0 +1,14 @@
+---
+import Base from '../layouts/Base.astro';
+import { href } from '../lib/urls.ts';
+import { useT } from '../i18n/ui.ts';
+const t = useT('en');
+const tc = useT('cs');
+---
+<Base lang="en" title={t('404.title')} noindex alternates={{ en: '', cs: '' }}>
+  <section class="mx-auto max-w-3xl px-4 pt-16">
+    <h1 class="text-3xl font-semibold">{t('404.title')}</h1>
+    <p class="mt-3 text-ink-2">{t('404.body')} <span lang="cs">{tc('404.body')}</span></p>
+    <p class="mt-6"><a class="text-accent" href={href('en')}>{t('404.home')}</a> · <a class="text-accent" lang="cs" href={href('cs')}>{tc('404.home')}</a></p>
+  </section>
+</Base>

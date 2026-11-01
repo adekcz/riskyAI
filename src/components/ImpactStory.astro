@@ -1,0 +1,14 @@
+---
+// The concrete-impact story (docs/02 §9): a first-class, visually distinct element on every entry.
+import type { Lang } from '../lib/schema.ts';
+import { useT } from '../i18n/ui.ts';
+interface Props { lang: Lang; textLang: Lang }
+const { lang, textLang } = Astro.props;
+const t = useT(lang);
+---
+<aside aria-labelledby="story-h" class="mt-8 rounded-xl border-l-4 border-[var(--story-line)] bg-[var(--story-bg)] px-5 py-4">
+  <h2 id="story-h" class="text-xs font-semibold uppercase tracking-wider text-ink-2">{t('risk.story')}</h2>
+  <div class="prose prose-risky mt-2 font-serif text-[1.05rem] leading-relaxed max-w-none" lang={textLang}>
+    <slot />
+  </div>
+</aside>

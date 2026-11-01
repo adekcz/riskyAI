@@ -1,0 +1,28 @@
+# Apache config for Active24 shared hosting (docs/02 §6.2). Ships from public/ into dist/.
+ErrorDocument 404 /404.html
+
+Options -Indexes
+DirectoryIndex index.html
+
+<IfModule mod_headers.c>
+  # Hashed build assets are immutable
+  <FilesMatch "\.(js|mjs|css|woff2|avif|webp|png|jpg|jpeg|svg)$">
+    Header set Cache-Control "public, max-age=31536000, immutable"
+  </FilesMatch>
+  # HTML, JSON and the search index must update immediately after a deploy
+  <FilesMatch "\.(html|json|pf_meta|pf_index|pf_fragment|pagefind)$">
+    Header set Cache-Control "public, max-age=0, must-revalidate"
+  </FilesMatch>
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set X-Frame-Options "SAMEORIGIN"
+</IfModule>
+
+<IfModule mod_mime.c>
+  AddType application/json .json
+  AddType application/wasm .wasm
+</IfModule>
+
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/css application/javascript application/json image/svg+xml
+</IfModule>

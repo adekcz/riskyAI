@@ -1,0 +1,112 @@
+@import 'tailwindcss';
+@plugin '@tailwindcss/typography';
+
+/* Design tokens. Calm, factual, non-doom (docs/02 §9). Full visual identity is a Phase 2 task —
+   a designer replaces these values, not the components. */
+:root {
+  color-scheme: light;
+  --bg: #fbfaf7;
+  --surface: #ffffff;
+  --surface-2: #f2f0eb;
+  --ink: #1b1c1e;
+  --ink-2: #4a4b4f;
+  --ink-3: #6b6c70;
+  --line: #e2dfd8;
+  --accent: #1f5fae;
+  --accent-ink: #ffffff;
+  --story-bg: #fff6e8;
+  --story-line: #e7b464;
+  --notice-bg: #eef4fb;
+  --notice-line: #9ec5f4;
+  --warn-bg: #fdf1e7;
+  --warn-line: #eb9a6b;
+  /* Categorical slots (dataviz reference palette, validated all-pairs for 3 slots) */
+  --series-1: #2a78d6;
+  --series-2: #eb6834;
+  --series-3: #1baf7a;
+  --series-other: #8b8a86;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --bg: #131416;
+    --surface: #1a1b1e;
+    --surface-2: #222428;
+    --ink: #eeeeec;
+    --ink-2: #c3c2b7;
+    --ink-3: #9a9992;
+    --line: #34363b;
+    --accent: #7fb0ef;
+    --accent-ink: #0d1520;
+    --story-bg: #2a2418;
+    --story-line: #a67c32;
+    --notice-bg: #172231;
+    --notice-line: #2d5a92;
+    --warn-bg: #2b1d14;
+    --warn-line: #9a5a2f;
+    --series-1: #3987e5;
+    --series-2: #d95926;
+    --series-3: #199e70;
+    --series-other: #7a7975;
+  }
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
+  --color-line: var(--line);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+  --font-sans: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-serif: 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif;
+}
+
+@layer base {
+  html {
+    background: var(--bg);
+    color: var(--ink);
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    background: var(--bg);
+  }
+  :focus-visible {
+    outline: 3px solid var(--accent);
+    outline-offset: 2px;
+    border-radius: 2px;
+  }
+  a {
+    text-underline-offset: 0.18em;
+  }
+}
+
+/* Long-form text: typography plugin, mapped onto our tokens. */
+.prose-risky {
+  --tw-prose-body: var(--ink);
+  --tw-prose-headings: var(--ink);
+  --tw-prose-links: var(--accent);
+  --tw-prose-bold: var(--ink);
+  --tw-prose-counters: var(--ink-3);
+  --tw-prose-bullets: var(--ink-3);
+  --tw-prose-hr: var(--line);
+  --tw-prose-quotes: var(--ink-2);
+  --tw-prose-quote-borders: var(--line);
+  --tw-prose-captions: var(--ink-3);
+  --tw-prose-code: var(--ink);
+  --tw-prose-th-borders: var(--line);
+  --tw-prose-td-borders: var(--line);
+}
+.prose-risky .footnotes {
+  font-size: 0.875em;
+  color: var(--ink-2);
+}
+
+/* Level tabs: without JS every panel shows, stacked. With JS only the selected one. */
+.js [data-level-panel][hidden] {
+  display: none;
+}

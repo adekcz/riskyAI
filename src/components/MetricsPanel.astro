@@ -1,0 +1,59 @@
+---
+import MetricMeter from './MetricMeter.astro';
+import { METRICS, type Lang, type Risk } from '../lib/schema.ts';
+import { useT, type UiKey } from '../i18n/ui.ts';
+
+interface Props { metrics: Risk['metrics']; lang: Lang }
+const { metrics, lang } = Astro.props;
+const t = useT(lang);
+const band = (key: string, v: number) => t(`metric.${key}.${Math.min(5, Math.max(1, Math.round(v)))}` as UiKey);
+const srcLabel = (s: string | { title: string; url?: string }) => (typeof s === 'string' ? s.replace(/^https?:\/\//, '') : s.title);
+const srcUrl = (s: string | { title: string; url?: string }) => (typeof s === 'string' ? s : s.url);
+---
+<section aria-labelledby="metrics-h" class="mt-12">
+  <h2 id="metrics-h" class="text-xl font-semibold">{t('risk.metrics')}</h2>
+  <p class="text-sm text-ink-3 mt-1">{t('risk.metrics.note')}</p>
+  <dl class="mt-4 grid gap-3 sm:grid-cols-2">
+    {METRICS.map((key) => {
+      const m = metrics[key];
+      return (
+        <div class="rounded-lg border border-line bg-surface p-4">
+          <dt class="font-semibold">{t(`metric.${key}` as UiKey)}</dt>
+          <dd class="text-xs text-ink-3">{t(`metric.${key}.q` as UiKey)}</dd>
+          {!m ? (
+            <dd class="mt-2 text-sm italic text-ink-3">{t('risk.notRated')}</dd>
+          ) : (
+            <>
+              <dd class="mt-2">
+                {'order_of_magnitude' in m ? (
+                  <span class="font-semibold tabular-nums">
+                    ~10<sup>{m.order_of_magnitude}</sup>
+                    <span class="sr-only">{t('metric.attention.value', { n: m.order_of_magnitude })}</span>
+                  </span>
+                ) : (
+                  <span class="flex flex-wrap items-center gap-x-3 gap-y-1">
+                    <MetricMeter value={m.value} label={`${m.value} / 5 — ${band(key, m.value)}`} />
+                    <span class="text-sm text-ink-2">{band(key, m.value)}</span>
+                  </span>
+                )}
+              </dd>
+              <dd class="mt-2">
+                <details class="text-sm">
+                  <summary class="cursor-pointer text-accent">{t('risk.rationale')}</summary>
+                  <p class="mt-1 text-ink-2 whitespace-pre-line">{m.rationale}</p>
+                  {m.sources.length > 0 && (
+                    <ul class="mt-1 list-disc pl-5 text-ink-2">
+                      {m.sources.map((s) => (
+                        <li>{srcUrl(s) ? <a class="text-accent break-all" href={srcUrl(s)}>{srcLabel(s)}</a> : srcLabel(s)}</li>
+                      ))}
+                    </ul>
+                  )}
+                </details>
+              </dd>
+            </>
+          )}
+        </div>
+      );
+    })}
+  </dl>
+</section>

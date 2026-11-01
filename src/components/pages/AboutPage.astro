@@ -1,0 +1,63 @@
+---
+import { getCollection, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Callout from '../mdx/Callout.astro';
+import Figure from '../mdx/Figure.astro';
+import { isVisible } from '../../lib/data.ts';
+import type { Lang } from '../../lib/schema.ts';
+import { useT, type UiKey } from '../../i18n/ui.ts';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = useT(lang);
+// Human-written methodology lives in content/pages/<lang>/about.mdx; fall back to EN, then to the
+// generated scale reference alone.
+const pages = (await getCollection('pages')).filter((p) => isVisible(p.data.status));
+const page = pages.find((p) => p.id === `${lang}/about`) ?? pages.find((p) => p.id === 'en/about');
+const Content = page ? (await render(page)).Content : undefined;
+const scales = ['scope', 'severity', 'speculativeness', 'tractability'] as const;
+---
+<Base lang={lang} title={page?.data.title ?? t('about.title')} description={page?.data.description}>
+  <article class="mx-auto max-w-3xl px-4 pt-8">
+    <h1 class="text-3xl font-semibold">{page?.data.title ?? t('about.title')}</h1>
+    {page && page.data.lang !== lang && (
+      <p class="mt-4 rounded-lg border border-[var(--notice-line)] bg-[var(--notice-bg)] px-4 py-2 text-sm">{t('risk.notTranslated')}</p>
+    )}
+    {Content ? (
+      <div class="prose prose-risky max-w-none mt-6" lang={page!.data.lang}><Content components={{ Callout, Figure }} /></div>
+    ) : (
+      <p class="mt-4 text-ink-2">{t('about.pending')}</p>
+    )}
+
+    <section class="mt-12" aria-labelledby="levels-h">
+      <h2 id="levels-h" class="text-2xl font-semibold">{t('about.levels')}</h2>
+      <dl class="mt-4 grid gap-3 sm:grid-cols-3">
+        {[1, 2, 3].map((n) => (
+          <div class="rounded-lg border border-line bg-surface p-4">
+            <dt class="font-semibold">{t(`level.${n}` as UiKey)}</dt>
+            <dd class="text-sm text-ink-2">{t(`level.${n}.hint` as UiKey)}</dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+
+    <section class="mt-12" aria-labelledby="scales-h">
+      <h2 id="scales-h" class="text-2xl font-semibold">{t('about.scales')}</h2>
+      {scales.map((k) => (
+        <div class="mt-6">
+          <h3 class="text-lg font-semibold">{t(`metric.${k}` as UiKey)}</h3>
+          <p class="text-ink-2">{t(`metric.${k}.q` as UiKey)}</p>
+          <ol class="mt-2 space-y-1">
+            {[1, 2, 3, 4, 5].map((v) => (
+              <li class="flex gap-3"><span class="w-5 shrink-0 font-semibold tabular-nums">{v}</span><span>{t(`metric.${k}.${v}` as UiKey)}</span></li>
+            ))}
+          </ol>
+        </div>
+      ))}
+      <div class="mt-6">
+        <h3 class="text-lg font-semibold">{t('metric.attention')}</h3>
+        <p class="text-ink-2">{t('metric.attention.q')} <span class="whitespace-nowrap">n ⇒ ~10<sup>n</sup></span></p>
+      </div>
+    </section>
+  </article>
+</Base>

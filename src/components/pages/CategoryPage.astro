@@ -1,0 +1,42 @@
+---
+import Base from '../../layouts/Base.astro';
+import RiskCard from '../RiskCard.astro';
+import type { Lang } from '../../lib/schema.ts';
+import { groupSlot, regTitle, registries, titleOf, upcomingRisks, visibleRisks } from '../../lib/data.ts';
+import { href } from '../../lib/urls.ts';
+import { useT } from '../../i18n/ui.ts';
+import type { CollectionEntry } from 'astro:content';
+
+interface Props { category: CollectionEntry<'categories'>; lang: Lang }
+const { category, lang } = Astro.props;
+const t = useT(lang);
+const reg = await registries();
+const group = reg.group.get(category.data.group);
+const risks = (await visibleRisks()).filter((r) => r.data.category === category.id);
+const upcoming = (await upcomingRisks()).filter((r) => r.data.category === category.id);
+const info = category.data.i18n[lang] ?? category.data.i18n.en;
+---
+<Base lang={lang} title={regTitle(category, lang)} description={info?.description}>
+  <section class="mx-auto max-w-6xl px-4 pt-8">
+    <nav aria-label="Breadcrumb" class="text-sm text-ink-3">
+      <a class="hover:text-accent" href={href(lang)}>{t('nav.risks')}</a> / <span>{regTitle(group, lang)}</span>
+    </nav>
+    <h1 class="mt-3 text-3xl font-semibold">{regTitle(category, lang)}</h1>
+    {info?.description && <p class="mt-3 max-w-3xl text-lg text-ink-2">{info.description}</p>}
+
+    <h2 class="mt-10 text-xl font-semibold">{t('category.risks')}</h2>
+    {risks.length === 0 && <p class="mt-2 text-ink-3">{t('category.none')}</p>}
+    <ul class="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 p-0">
+      {risks.map((r) => (
+        <RiskCard risk={r} lang={lang} group={category.data.group} colorSlot={groupSlot(reg.groups, category.data.group)}
+          groupTitle={regTitle(group, lang)} categoryTitle={regTitle(category, lang)} />
+      ))}
+    </ul>
+    {upcoming.length > 0 && (
+      <>
+        <h2 class="mt-10 text-xl font-semibold">{t('home.planned')}</h2>
+        <ul class="mt-3 list-disc pl-5 text-ink-2">{upcoming.map((r) => <li>{titleOf(r, lang)}</li>)}</ul>
+      </>
+    )}
+  </section>
+</Base>
