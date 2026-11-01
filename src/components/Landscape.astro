@@ -84,7 +84,8 @@ const fmt = (v?: number) => (v == null ? '—' : Number.isInteger(v) ? String(v)
 ---
 
 <figure class="landscape not-prose" data-landscape>
-  <div class="relative">
+  <div class="overflow-x-auto -mx-1 px-1" tabindex="-1">
+  <div class="relative min-w-[600px]">
     <svg viewBox={`0 0 ${W} ${H}`} class="w-full h-auto select-none" role="group" aria-labelledby="landscape-h landscape-sub">
       <!-- grid -->
       <g aria-hidden="true" stroke="var(--line)" stroke-width="1">
@@ -126,6 +127,7 @@ const fmt = (v?: number) => (v == null ? '—' : Number.isInteger(v) ? String(v)
       <p data-tip-group class="text-xs text-ink-3"></p>
       <p data-tip-body class="mt-1 text-xs text-ink-2"></p>
     </div>
+  </div>
   </div>
   <figcaption class="mt-2 text-xs text-ink-3">{t('landscape.size')}</figcaption>
 

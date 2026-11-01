@@ -60,12 +60,12 @@ const levelKey = (n: number) => `level.${n}` as UiKey;
 
     <!-- Level tabs: one canonical URL, ?level=N deep links (docs/02 §5). Without JS all levels stack. -->
     <section class="mt-10" data-levels data-default-level={firstLevel}>
-      <div role="tablist" aria-label={t('level.choose')} class="flex flex-wrap gap-2 border-b border-line" data-pagefind-ignore>
+      <div role="tablist" aria-label={t('level.choose')} class="grid grid-cols-3 gap-1 sm:flex sm:gap-2 border-b border-line" data-pagefind-ignore>
         {rendered.map((l) => (
           <button type="button" role="tab" id={`tab-${l.level}`} aria-controls={`level-${l.level}`}
             aria-selected={l.level === firstLevel ? 'true' : 'false'} tabindex={l.level === firstLevel ? 0 : -1}
             disabled={!l.text} data-level-tab={l.level}
-            class="-mb-px rounded-t-lg border border-transparent px-4 py-2 text-left aria-selected:border-line aria-selected:border-b-bg aria-selected:bg-bg disabled:opacity-50 disabled:cursor-not-allowed hover:text-accent">
+            class="-mb-px rounded-t-lg border border-transparent px-2 sm:px-4 py-2 text-left aria-selected:border-line aria-selected:border-b-bg aria-selected:bg-bg disabled:opacity-50 disabled:cursor-not-allowed hover:text-accent">
             <span class="block font-semibold">{t(levelKey(l.level))}</span>
             <span class="block text-xs text-ink-3">
               {l.text ? `${l.text.minutes} ${t('level.minutes')}` : t('level.missing')}
