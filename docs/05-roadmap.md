@@ -16,6 +16,10 @@ publishing → **Cíl 3** the go-to reference. Zdeněk's advice shapes Phase 2: 
 
 Build, in this order (each is one well-scoped Claude session):
 
+> **Status 2026-11-01:** engineering items 1–4 done and item 5 done up to the credential-gated
+> steps (branch `feat/phase1-site`). What remains for Phase 1 is human work: the first three
+> entries in `content/`, the one-time hosting/GitHub setup in docs/06 §2, and DNS.
+
 1. **Scaffold:** Astro 6 + TS + Tailwind + MDX + i18n (en default, cs), CI skeleton.
 2. **Schema:** `content.config.ts` implementing docs/03, `npm run validate`, one fixture risk.
 3. **Pages:** home (catalog grid + filters), risk detail with level tabs + common sections,

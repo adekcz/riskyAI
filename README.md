@@ -10,8 +10,17 @@ Division of labour, stated once and repeated where it matters: **Claude Code bui
 humans write the texts.** The agent knows the project's idea and constraints (CLAUDE.md) but does
 not author or edit content.
 
-**No code yet** — these are instructions and decisions. The first coding session happens *after*
-the sandbox from `docs/01` is running.
+**Status:** the Phase 1 site is built (Astro 6, schema + validator, pages, Risk Landscape,
+CI/preview/deploy pipeline). It currently renders obviously-fake demo entries from
+`fixtures/content/`; real entries go in `content/` (human-owned, see docs/03 + docs/04), and the
+one-time hosting setup is in `docs/06-operations.md`.
+
+```
+npm ci
+npm run dev -- --host   # http://localhost:4321 — drafts visible
+npm run validate        # schema + referential integrity
+npm run build           # production build (published only) + search index → dist/
+```
 
 ## Read in this order
 
@@ -22,7 +31,8 @@ the sandbox from `docs/01` is running.
 | `docs/03-content-model.md` | The schema for risk entries: levels, metrics, i18n, validation, a worked example |
 | `docs/04-editorial-workflow.md` | GitHub-based editorial pipeline for human authors: roles, checklist, CI gates, non-git contributor paths |
 | `docs/05-roadmap.md` | Phases 0–3 with exit criteria, first-three-risks proposal, launch plan, project meta-risks |
-| `CLAUDE.md` | The file that will sit at the repo root and steer Claude Code sessions (engineering-only role) |
+| `docs/06-operations.md` | CI/deploy pipeline, one-time hosting + GitHub setup, build env vars, rollback |
+| `CLAUDE.md` | Steers Claude Code sessions (engineering-only role) |
 
 ## Decision snapshot
 
@@ -43,16 +53,16 @@ the sandbox from `docs/01` is running.
 ## Open decisions remaining
 
 1. Czech display labels for the three levels (EN decided: Basic / Informed / Deep dive) — docs/03 §6.
-2. Island framework + charting library — deliberately tbd until the Landscape prototype is built (docs/02 §5).
-3. Tabs vs separate URLs per level — confirm during Phase 1 design (docs/02 §10).
+2. ~~Island framework + charting library~~ — resolved: neither needed (build-time SVG, vanilla TS; docs/02 §10).
+3. Tabs vs separate URLs per level — implemented as tabs + `?level=N`; confirm with real entries (docs/02 §10).
 4. Umami Cloud vs self-host — default Cloud, revisit at launch (docs/02 §7).
 
 ## Immediate next steps
 
-1. Work through `docs/01-dev-environment.md` until `claude doctor` passes inside the container.
-2. Create the GitHub repo, commit this `docs/` folder and `CLAUDE.md` into it; create the dedicated
-   SFTP CI account on Active24 and store `SFTP_HOST` / `SFTP_USER` / `SFTP_PASSWORD` /
-   `SFTP_KNOWN_HOSTS` (from `ssh-keyscan -p 10222`) as GitHub Actions secrets.
-3. Test once whether the SFTP account allows rsync (`ssh -p 10222 user@host rsync --version`) —
-   picks Path A vs Path B in docs/02 §6.1.
-4. First Claude Code session: scaffold Astro per `docs/02` + `docs/03` (use plan mode first).
+1. Review and push branch `feat/phase1-site`; open the PR.
+2. One-time setup from `docs/06-operations.md` §2: SFTP CI account + GitHub secrets, branch
+   protection, CODEOWNERS teams, preview basic-auth, DNS.
+3. Write the first three entries (docs/05 Phase 1) into `content/` — the moment `content/risks/`
+   exists, the site switches from demo fixtures to real content and deploys are unblocked.
+4. Decide the open items above (Czech level labels; replace the `// copy` placeholder UI strings in
+   `src/i18n/ui.ts` with your own wording; have a CS editor review the `// review` strings).

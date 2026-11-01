@@ -17,6 +17,7 @@ Authoritative references (read before substantial work):
 - `docs/03-content-model.md` — entry schema and metric scales your code must implement
 - `docs/04-editorial-workflow.md` — how humans publish content
 - `docs/05-roadmap.md` — current phase & priorities
+- `docs/06-operations.md` — CI/deploy pipeline, hosting setup, build env vars
 
 ## Environment
 
@@ -32,13 +33,18 @@ Astro 6 · TypeScript · Tailwind 4 · MDX · content collections validated by Z
 (so: no server runtime, and `public/.htaccess` matters).
 
 ```
-npm run dev        # local dev server (use --host inside the container)
-npm run build      # full build — must pass before any PR
-npm run validate   # content schema + referential integrity
+npm run dev        # local dev server (use --host inside the container); drafts visible
+npm run build      # production build (published entries only) + Pagefind index → dist/
+npm run validate   # content schema + referential integrity (plain Node, no Astro needed)
+npm run check      # astro check (TypeScript)
+npm run preview    # serve dist/
 ```
 
-(If these scripts don't exist yet, the project is pre-scaffold — follow docs/02 + docs/03 and then
-update this section.)
+Content is read from `content/` once `content/risks/` exists; until then from `fixtures/content/`
+(obviously fake demo entries — keep them that way). Build env vars (`RISKYAI_CONTENT_DIR`,
+`RISKYAI_INCLUDE_DRAFTS`, `BASE_PATH`, `PUBLIC_UMAMI_WEBSITE_ID`) are listed in
+`docs/06-operations.md` §4. Key code: `src/lib/schema.ts` (the content contract),
+`src/lib/data.ts` (visibility/fallback rules), `scripts/validate.ts`, `.github/workflows/ci.yml`.
 
 ## Hard rules — `content/` is read-only for you
 
@@ -72,5 +78,6 @@ commands changed.
 
 ## Current phase
 
-Phase 1 — proof of concept (see `docs/05-roadmap.md`). Priorities: scaffold → schema → core pages
-→ Risk Landscape v1 → deploy plumbing (Actions → SFTP → Active24). Update this line as phases change.
+Phase 1 — proof of concept (see `docs/05-roadmap.md`). Engineering items done (scaffold, schema,
+pages, Landscape v1, CI/preview/deploy pipeline); waiting on human content + hosting setup. Next
+engineering candidates: OG images, Sveltia integration (Phase 2). Update this line as phases change.

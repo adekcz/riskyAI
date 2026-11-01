@@ -349,8 +349,12 @@ Concretely, before any visual-identity work:
 
 ## 10. Open decisions
 
-1. Island framework + charting library — when the Landscape prototype is built (currently:
-   deliberately tbd).
+1. ~~Island framework + charting library~~ — **resolved in Phase 1 (2026-11-01):** no island
+   framework and no charting library. The Risk Landscape is an SVG computed at build time
+   (`src/components/Landscape.astro`); tabs, filters and tooltips are a few lines of vanilla TS.
+   Zero client-side framework JS. Revisit only if Phase 3 interactivity (voting) needs real state —
+   Preact would be the lightest fit.
 2. Umami Cloud vs self-host — default Cloud, revisit at launch.
-3. Single-page-per-risk with tabs (recommended) vs separate URLs per level — affects SEO and
-   sharing; tabs + `?level=` param is the proposal, confirm during Phase 1 design.
+3. Single-page-per-risk with tabs vs separate URLs per level — **implemented as tabs + `?level=N`**
+   (one canonical URL, all levels in the HTML so search indexes them; no-JS readers see all levels
+   stacked). Confirm with real entries before launch.

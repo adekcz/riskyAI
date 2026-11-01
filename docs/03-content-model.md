@@ -209,7 +209,36 @@ From "Standardy a očekávání pro psaní", as concrete rules a reviewer can ch
    CLAUDE.md): **never invent sources** — missing citations are written as `TODO(source)`, never
    filled with plausible-looking references.
 
-## 11. Open questions
+## 11. Implementation notes (Phase 1)
+
+What the code (`src/lib/schema.ts`, `scripts/validate.ts`) adds or pins down beyond §§2–9:
+
+- **`categories.yaml` shape:** two lists in one file — `groups:` (the top-level category groups,
+  e.g. the three Ideathon columns; their order fixes the Landscape colors, first three get
+  distinct hues) and `categories:` (each with `group:`). Both carry `i18n.<lang>.title`;
+  categories may add `description`.
+- **`organizations.yaml` / `authors.yaml`:** lists of `{ id, name, url, description? }` resp.
+  `{ id, name, affiliation?, url?, bio? }`; `description`/`bio` may be a string or `{ en, cs }`.
+- **`status: planned`** (new): a catalog stub with only `id`, `category`, `i18n.<lang>.title`.
+  Listed under "In preparation", never gets a page — implements docs/05's "remaining catalog
+  listed as in preparation". In production builds, `draft`/`review` risks are listed there too.
+- **Drafts may be incomplete:** metrics are optional while `status: draft`; `review` and
+  `published` require all five plus a `maintainer`.
+- **Action labels** may be a string or `{ en, cs }`.
+- **Metric `sources`** entries are a URL string or `{ title, url? }`.
+- **Further-reading `kind`** values: `blog | video | article | podcast | book | report | paper | other`.
+- **Standalone pages:** `content/pages/<lang>/about.mdx` (frontmatter `lang`, `title`,
+  `description?`, `authors`, `status`) feeds the About & methodology page; the metric scale
+  reference is rendered below it from the UI strings.
+- **Definition of published (docs/04 §6) is enforced** by `npm run validate`: a published risk needs
+  a published L1 + elevator pitch + story in at least one language, ≥ 3 actions, ≥ 2 organizations.
+  `TODO(source)` in a published text is an error; elsewhere a warning.
+- **Warnings only:** L1 outside 500–750 words, further-reading kind vs level ladder, CS
+  `translation_of` older than EN `last_reviewed` (the page also shows a "may lag" notice).
+- **Demo content:** until `content/risks/` exists, the build reads `fixtures/content/` (obviously
+  fake entries, used for development and CI) and the deploy job refuses to publish it.
+
+## 12. Open questions
 
 1. Severity scale refinement (§5) — owner needed.
 2. Should `assumptions` get structured form (list in `risk.yaml`) instead of living in the level
