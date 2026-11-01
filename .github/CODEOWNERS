@@ -1,0 +1,8 @@
+# docs/04 §2. Teams must exist in the GitHub org (riskyai) before these take effect.
+*                 @riskyai/maintainers
+/content/**/en/   @riskyai/editors-en
+/content/**/cs/   @riskyai/editors-cs
+/content/*.yaml   @riskyai/maintainers
+/src/             @riskyai/maintainers
+/scripts/         @riskyai/maintainers
+/.github/         @riskyai/maintainers

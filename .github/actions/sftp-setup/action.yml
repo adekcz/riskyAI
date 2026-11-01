@@ -1,0 +1,21 @@
+name: SFTP setup
+description: Install lftp and pin the Active24 host key (never trust-on-first-use in CI).
+inputs:
+  known-hosts:
+    description: Output of `ssh-keyscan -p 10222 <host>` (SFTP_KNOWN_HOSTS secret)
+    required: true
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      env:
+        KNOWN_HOSTS: ${{ inputs.known-hosts }}
+      run: |
+        if [ -z "$KNOWN_HOSTS" ]; then echo "::error::SFTP_KNOWN_HOSTS secret is not set"; exit 1; fi
+        sudo apt-get update -qq && sudo apt-get install -y -qq lftp
+        mkdir -p ~/.ssh && chmod 700 ~/.ssh
+        printf '%s\n' "$KNOWN_HOSTS" >> ~/.ssh/known_hosts
+        chmod 600 ~/.ssh/known_hosts
+        # lftp's sftp backend shells out to ssh — make it verify the pinned key strictly.
+        mkdir -p ~/.config/lftp
+        echo 'set sftp:connect-program "ssh -a -x -o StrictHostKeyChecking=yes -o UserKnownHostsFile=~/.ssh/known_hosts"' >> ~/.config/lftp/rc

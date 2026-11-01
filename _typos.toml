@@ -1,0 +1,6 @@
+[files]
+extend-exclude = ["fixtures/", "googleDocs/", "LICENSE-CONTENT", "package-lock.json", "*.svg"]
+
+[default.extend-words]
+# Czech words that collide with English typo lists.
+inteligence = "inteligence"

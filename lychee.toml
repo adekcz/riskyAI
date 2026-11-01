@@ -1,0 +1,11 @@
+# Link checker config for CI (docs/04 §5). Runs over the built HTML in dist/.
+max_retries = 3
+retry_wait_time = 5
+timeout = 20
+accept = ["200..=299", "403", "429"]   # 403/429: sites that block bots or rate-limit CI
+exclude = [
+  '^https?://(www\.)?example\.(com|org)',   # demo fixtures
+  '^https://riskyai\.org',                  # our own canonical/OG URLs (not deployed at check time)
+  '^https://cloud\.umami\.is',
+]
+exclude_path = ["dist/pagefind"]

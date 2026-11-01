@@ -1,0 +1,162 @@
+# CI + deploy pipeline (docs/02 §6, docs/04 §5).
+#
+# checks   — every PR and push: validate · type-check · build · typos · link check
+# preview  — PRs from branches of this repo: build under /preview/pr-<n>/ with drafts visible,
+#            SFTP it to Active24, comment the URL. Fork PRs never see secrets (review the artifact).
+# cleanup  — PR closed: delete its preview folder
+# deploy   — push to main: ship the exact production build from `checks` to /www/
+#
+# Secrets (Settings → Secrets → Actions): SFTP_HOST, SFTP_USER, SFTP_PASSWORD, SFTP_KNOWN_HOSTS
+#   (SFTP_KNOWN_HOSTS = output of `ssh-keyscan -p 10222 <host>`)
+# Variables (Settings → Variables → Actions, optional): PUBLIC_UMAMI_WEBSITE_ID, PUBLIC_UMAMI_SRC
+name: CI
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, closed]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  SFTP_PORT: 10222
+  WEB_ROOT: /www
+
+jobs:
+  checks:
+    if: github.event.action != 'closed'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - name: Validate content (schema + referential integrity)
+        run: npm run validate
+      - name: Type-check
+        run: npm run check
+      - name: Build (production, published entries only)
+        run: npm run build
+        env:
+          PUBLIC_UMAMI_WEBSITE_ID: ${{ vars.PUBLIC_UMAMI_WEBSITE_ID }}
+          PUBLIC_UMAMI_SRC: ${{ vars.PUBLIC_UMAMI_SRC }}
+      - name: Typos
+        uses: crate-ci/typos@v1
+      - name: Link check
+        uses: lycheeverse/lychee-action@v2
+        with:
+          args: --config lychee.toml --root-dir "${{ github.workspace }}/dist" "dist/**/*.html"
+          fail: true
+      - uses: actions/upload-artifact@v4
+        with:
+          name: site
+          path: dist/
+          retention-days: 14
+
+  preview:
+    needs: checks
+    if: >-
+      github.event_name == 'pull_request' && github.event.action != 'closed' &&
+      github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    concurrency:
+      group: preview-${{ github.event.number }}
+      cancel-in-progress: true
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - name: Build preview (drafts visible, base path /preview/pr-N/)
+        run: npm run build
+        env:
+          BASE_PATH: /preview/pr-${{ github.event.number }}/
+          RISKYAI_INCLUDE_DRAFTS: '1'
+      - uses: ./.github/actions/sftp-setup
+        with:
+          known-hosts: ${{ secrets.SFTP_KNOWN_HOSTS }}
+      - name: Upload preview
+        env:
+          LFTP_PASSWORD: ${{ secrets.SFTP_PASSWORD }}
+          SFTP_USER: ${{ secrets.SFTP_USER }}
+          SFTP_HOST: ${{ secrets.SFTP_HOST }}
+        run: |
+          lftp --env-password -u "$SFTP_USER" -p "$SFTP_PORT" "sftp://$SFTP_HOST" -e "
+            set sftp:auto-confirm no; set net:max-retries 3;
+            mkdir -p -f $WEB_ROOT/preview/pr-${{ github.event.number }};
+            mirror -R --delete --parallel=8 dist/ $WEB_ROOT/preview/pr-${{ github.event.number }}/;
+            quit"
+      - name: Comment preview URL
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const url = `https://riskyai.org/preview/pr-${context.issue.number}/`;
+            const marker = '<!-- riskyai-preview -->';
+            const body = `${marker}\n**Preview:** ${url}\n\nDrafts and in-review entries are visible here (basic-auth protected). Built from ${context.payload.pull_request.head.sha.slice(0, 7)}.`;
+            const { data: comments } = await github.rest.issues.listComments({ ...context.repo, issue_number: context.issue.number });
+            const mine = comments.find((c) => c.body?.includes(marker));
+            if (mine) await github.rest.issues.updateComment({ ...context.repo, comment_id: mine.id, body });
+            else await github.rest.issues.createComment({ ...context.repo, issue_number: context.issue.number, body });
+
+  cleanup:
+    if: >-
+      github.event_name == 'pull_request' && github.event.action == 'closed' &&
+      github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/sftp-setup
+        with:
+          known-hosts: ${{ secrets.SFTP_KNOWN_HOSTS }}
+      - name: Delete preview folder
+        env:
+          LFTP_PASSWORD: ${{ secrets.SFTP_PASSWORD }}
+          SFTP_USER: ${{ secrets.SFTP_USER }}
+          SFTP_HOST: ${{ secrets.SFTP_HOST }}
+        run: |
+          lftp --env-password -u "$SFTP_USER" -p "$SFTP_PORT" "sftp://$SFTP_HOST" -e "
+            set sftp:auto-confirm no;
+            rm -r -f $WEB_ROOT/preview/pr-${{ github.event.number }};
+            quit"
+
+  deploy:
+    needs: checks
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    concurrency:
+      group: deploy-production
+      cancel-in-progress: false
+    environment:
+      name: production
+      url: https://riskyai.org
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: site, path: dist }
+      - name: Refuse to publish demo content
+        run: |
+          if [ "$(jq -r .demo dist/api/risks.json)" != "false" ]; then
+            echo "::error::This build used fixtures/content (no content/risks/ yet). Not deploying demo content to production."
+            exit 1
+          fi
+      - uses: ./.github/actions/sftp-setup
+        with:
+          known-hosts: ${{ secrets.SFTP_KNOWN_HOSTS }}
+      # Path B from docs/02 §6.1 (works on SFTP-only accounts). preview/ is excluded so --delete
+      # never touches PR previews or their .htaccess/.htpasswd.
+      - name: Deploy to Active24 (lftp mirror over SFTP)
+        env:
+          LFTP_PASSWORD: ${{ secrets.SFTP_PASSWORD }}
+          SFTP_USER: ${{ secrets.SFTP_USER }}
+          SFTP_HOST: ${{ secrets.SFTP_HOST }}
+        run: |
+          lftp --env-password -u "$SFTP_USER" -p "$SFTP_PORT" "sftp://$SFTP_HOST" -e "
+            set sftp:auto-confirm no; set net:max-retries 3;
+            mirror -R --delete --parallel=8 -x ^preview/ dist/ $WEB_ROOT/;
+            quit"
